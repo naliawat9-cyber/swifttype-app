@@ -1,0 +1,1439 @@
+<!DOCTYPE html>
+<html lang="en" class="h-full">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>SwiftType - Premium Keyboard practice</title>
+  
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  
+  <!-- FontAwesome for Premium Icons -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  
+  <!-- Chart.js for Performance Analytics -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  
+  <!-- Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fira+Code:wght@400;500;700&family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['"Plus Jakarta Sans"', 'sans-serif'],
+            mono: ['"Fira Code"', 'monospace'],
+          }
+        }
+      }
+    }
+  </script>
+
+  <style>
+    /* Premium Caret Animation */
+    @keyframes blink {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0; }
+    }
+    .caret-blink {
+      animation: blink 1s infinite;
+    }
+    
+    /* Scrollbar Styling for Word Box */
+    .word-box::-webkit-scrollbar {
+      width: 6px;
+    }
+    .word-box::-webkit-scrollbar-track {
+      background: transparent;
+    }
+    .word-box::-webkit-scrollbar-thumb {
+      background-color: rgba(156, 163, 175, 0.2);
+      border-radius: 20px;
+    }
+    
+    /* Blur overlay for when clicking away */
+    .blur-overlay {
+      backdrop-filter: blur(4px);
+      transition: all 0.3s ease;
+    }
+
+    /* Keycaps Styling */
+    .keycap {
+      transition: all 0.08s ease;
+    }
+    .keycap.active {
+      transform: scale(0.92) translateY(2px);
+      box-shadow: 0 0px 0px transparent !important;
+    }
+  </style>
+</head>
+<body class="h-full font-sans transition-colors duration-300 overflow-x-hidden flex flex-col justify-between">
+
+  <div id="app-container" class="flex-1 flex flex-col justify-between min-h-screen pb-6">
+    
+    <!-- Top Header -->
+    <header class="max-w-6xl w-full mx-auto px-4 py-6 flex flex-wrap items-center justify-between gap-4">
+      <div class="flex items-center space-x-3 cursor-pointer" onclick="resetTest()">
+        <div class="w-10 h-10 rounded-xl bg-gradient-to-tr from-indigo-500 to-purple-600 flex items-center justify-center text-white shadow-lg shadow-indigo-500/20">
+          <i class="fa-solid fa-keyboard text-xl"></i>
+        </div>
+        <div>
+          <h1 class="text-2xl font-extrabold tracking-tight text-slate-800 dark:text-slate-100 flex items-center gap-2">
+            SwiftType
+            <span class="text-xs px-2 py-0.5 rounded-full bg-indigo-100 dark:bg-indigo-950/50 text-indigo-600 dark:text-indigo-400 font-mono font-bold tracking-normal">v2.5</span>
+          </h1>
+          <p class="text-xs text-slate-500 dark:text-slate-400">Master your keystrokes</p>
+        </div>
+      </div>
+
+      <!-- Live Navigation / Controls -->
+      <div class="flex items-center space-x-2 md:space-x-4">
+        <!-- Sound Type Profile Switcher -->
+        <div class="relative">
+          <button id="sound-profile-btn" onclick="toggleSoundMenu()" class="px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-800 text-slate-600 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-800/50 transition-all flex items-center space-x-2" title="Switch switch mechanical profiles">
+            <i id="sound-icon" class="fa-solid fa-volume-high text-indigo-500"></i>
+            <span class="text-xs font-semibold hidden sm:inline" id="sound-text">MX Blue (Clicky)</span>
+          </button>
+          
+          <div id="sound-menu" class="hidden absolute right-0 mt-2 w-48 rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 shadow-2xl p-2 z-50">
+            <div class="text-xs font-bold text-slate-400 dark:text-slate-500 px-3 py-2 uppercase tracking-wider">Sound Profile</div>
+            <button onclick="setSoundProfile('blue')" class="w-full flex items-center justify-between px-3 py-2 rounded-xl hover:bg-slate-100 dark:hover:bg-slate-800 text-sm text-slate-700 dark:text-slate-300 font-medium">
+              <span>Cherry MX Blue</span>
+              <span class="text-xs font-mono text-indigo-500">Clicky</span>
+            </button>
+            <button onclick="setSoundProfile('red')" class="w-full flex items-center justify-between px-3 py-2 rounded-xl hover:bg-slate-100 dark:hover:bg-slate-800 text-sm text-slate-700 dark:text-slate-300 font-medium">
+              <span>Cherry MX Red</span>
+              <span class="text-xs font-mono text-emerald-500">Creamy</span>
+            </button>
+            <button onclick="setSoundProfile('typewriter')" class="w-full flex items-center justify-between px-3 py-2 rounded-xl hover:bg-slate-100 dark:hover:bg-slate-800 text-sm text-slate-700 dark:text-slate-300 font-medium">
+              <span>Typewriter</span>
+              <span class="text-xs font-mono text-amber-500">Retro</span>
+            </button>
+            <button onclick="setSoundProfile('mute')" class="w-full flex items-center justify-between px-3 py-2 rounded-xl hover:bg-slate-100 dark:hover:bg-slate-800 text-sm text-slate-400 font-medium">
+              <span>Muted</span>
+              <i class="fa-solid fa-volume-xmark text-xs"></i>
+            </button>
+          </div>
+        </div>
+
+        <!-- Theme Switcher -->
+        <div class="relative">
+          <button id="theme-menu-btn" onclick="toggleThemeMenu()" class="px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-800 text-slate-600 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-800/50 transition-all flex items-center space-x-2">
+            <i class="fa-solid fa-palette"></i>
+            <span class="text-xs font-semibold hidden sm:inline">Theme</span>
+          </button>
+          
+          <div id="theme-menu" class="hidden absolute right-0 mt-2 w-48 rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 shadow-2xl p-2 z-50">
+            <div class="text-xs font-bold text-slate-400 dark:text-slate-500 px-3 py-2 uppercase tracking-wider">Select Theme</div>
+            <button onclick="setTheme('slate')" class="w-full flex items-center justify-between px-3 py-2 rounded-xl hover:bg-slate-100 dark:hover:bg-slate-800 text-sm text-slate-700 dark:text-slate-300 font-medium">
+              <span>Slate Dark</span>
+              <span class="w-3.5 h-3.5 rounded-full bg-slate-900 border border-slate-700"></span>
+            </button>
+            <button onclick="setTheme('nord')" class="w-full flex items-center justify-between px-3 py-2 rounded-xl hover:bg-slate-100 dark:hover:bg-slate-800 text-sm text-slate-700 dark:text-slate-300 font-medium">
+              <span>Nord Ice</span>
+              <span class="w-3.5 h-3.5 rounded-full bg-cyan-900 border border-cyan-700"></span>
+            </button>
+            <button onclick="setTheme('cyberpunk')" class="w-full flex items-center justify-between px-3 py-2 rounded-xl hover:bg-slate-100 dark:hover:bg-slate-800 text-sm text-slate-700 dark:text-slate-300 font-medium">
+              <span>Cyberpunk</span>
+              <span class="w-3.5 h-3.5 rounded-full bg-yellow-400 border border-black"></span>
+            </button>
+            <button onclick="setTheme('light')" class="w-full flex items-center justify-between px-3 py-2 rounded-xl hover:bg-slate-100 dark:hover:bg-slate-800 text-sm text-slate-700 dark:text-slate-300 font-medium">
+              <span>Classic Light</span>
+              <span class="w-3.5 h-3.5 rounded-full bg-white border border-slate-300"></span>
+            </button>
+            <button onclick="setTheme('forest')" class="w-full flex items-center justify-between px-3 py-2 rounded-xl hover:bg-slate-100 dark:hover:bg-slate-800 text-sm text-slate-700 dark:text-slate-300 font-medium">
+              <span>Emerald Forest</span>
+              <span class="w-3.5 h-3.5 rounded-full bg-emerald-950 border border-emerald-800"></span>
+            </button>
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <!-- Main Dynamic Content Container -->
+    <main class="max-w-6xl w-full mx-auto px-4 flex-1 flex flex-col justify-center my-4">
+
+      <!-- Configurations Panel -->
+      <div id="config-panel" class="mb-8 p-3 rounded-2xl bg-slate-50 dark:bg-slate-900/60 border border-slate-100 dark:border-slate-800 flex flex-wrap items-center justify-between gap-4 shadow-sm max-w-4xl mx-auto w-full">
+        <!-- Modes Selector -->
+        <div class="flex items-center space-x-1.5 bg-slate-200/50 dark:bg-slate-800/50 p-1 rounded-xl">
+          <button id="mode-time" onclick="setMode('time')" class="px-4 py-1.5 rounded-lg text-sm font-semibold transition-all shadow-sm text-indigo-600 dark:text-indigo-400 bg-white dark:bg-slate-900">
+            <i class="fa-regular fa-clock mr-1.5"></i>Time
+          </button>
+          <button id="mode-words" onclick="setMode('words')" class="px-4 py-1.5 rounded-lg text-sm font-semibold transition-all text-slate-500 hover:text-slate-700 dark:text-slate-400 dark:hover:text-slate-200">
+            <i class="fa-solid fa-font mr-1.5"></i>Words
+          </button>
+          <button id="mode-quotes" onclick="setMode('quotes')" class="px-4 py-1.5 rounded-lg text-sm font-semibold transition-all text-slate-500 hover:text-slate-700 dark:text-slate-400 dark:hover:text-slate-200">
+            <i class="fa-solid fa-quote-left mr-1.5"></i>Quotes
+          </button>
+          <button id="mode-code" onclick="setMode('code')" class="px-4 py-1.5 rounded-lg text-sm font-semibold transition-all text-slate-500 hover:text-slate-700 dark:text-slate-400 dark:hover:text-slate-200">
+            <i class="fa-solid fa-code mr-1.5"></i>Code Syntax
+          </button>
+        </div>
+
+        <!-- Dynamic configurations depending on Mode -->
+        <div id="sub-config-time" class="flex items-center space-x-1 font-mono text-sm">
+          <button onclick="setTimeLimit(15)" class="time-opt px-3 py-1.5 rounded-lg text-slate-500 hover:text-indigo-500 transition-all" data-val="15">15s</button>
+          <button onclick="setTimeLimit(30)" class="time-opt px-3 py-1.5 rounded-lg text-indigo-600 dark:text-indigo-400 font-bold bg-white dark:bg-slate-900 shadow-sm transition-all" data-val="30">30s</button>
+          <button onclick="setTimeLimit(60)" class="time-opt px-3 py-1.5 rounded-lg text-slate-500 hover:text-indigo-500 transition-all" data-val="60">60s</button>
+          <button onclick="setTimeLimit(120)" class="time-opt px-3 py-1.5 rounded-lg text-slate-500 hover:text-indigo-500 transition-all" data-val="120">120s</button>
+        </div>
+
+        <div id="sub-config-words" class="hidden flex items-center space-x-1 font-mono text-sm">
+          <button onclick="setWordLimit(10)" class="word-opt px-3 py-1.5 rounded-lg text-slate-500 hover:text-indigo-500 transition-all" data-val="10">10</button>
+          <button onclick="setWordLimit(25)" class="word-opt px-3 py-1.5 rounded-lg text-indigo-600 dark:text-indigo-400 font-bold bg-white dark:bg-slate-900 shadow-sm transition-all" data-val="25">25</button>
+          <button onclick="setWordLimit(50)" class="word-opt px-3 py-1.5 rounded-lg text-slate-500 hover:text-indigo-500 transition-all" data-val="50">50</button>
+          <button onclick="setWordLimit(100)" class="word-opt px-3 py-1.5 rounded-lg text-slate-500 hover:text-indigo-500 transition-all" data-val="100">100</button>
+        </div>
+
+        <div id="sub-config-quotes" class="hidden flex items-center space-x-1 text-sm font-semibold text-slate-500">
+          <span class="text-xs uppercase font-bold text-slate-400 mr-2">Quote Length:</span>
+          <button onclick="setQuoteLength('short')" class="quote-opt px-3 py-1.5 rounded-lg bg-white dark:bg-slate-900 shadow-sm text-indigo-500" data-val="short">Short</button>
+          <button onclick="setQuoteLength('medium')" class="quote-opt px-3 py-1.5 rounded-lg hover:text-indigo-500" data-val="medium">Medium</button>
+          <button onclick="setQuoteLength('long')" class="quote-opt px-3 py-1.5 rounded-lg hover:text-indigo-500" data-val="long">Long</button>
+        </div>
+
+        <div id="sub-config-code" class="hidden flex items-center space-x-1 text-sm font-semibold text-slate-500">
+          <span class="text-xs uppercase font-bold text-slate-400 mr-2">Language:</span>
+          <button onclick="setCodeLanguage('js')" class="code-opt px-3 py-1.5 rounded-lg bg-white dark:bg-slate-900 shadow-sm text-indigo-500" data-val="js">JavaScript</button>
+          <button onclick="setCodeLanguage('python')" class="code-opt px-3 py-1.5 rounded-lg hover:text-indigo-500" data-val="python">Python</button>
+          <button onclick="setCodeLanguage('css')" class="code-opt px-3 py-1.5 rounded-lg hover:text-indigo-500" data-val="css">HTML/CSS</button>
+        </div>
+      </div>
+
+      <!-- PRACTICE AREA CONTAINER -->
+      <div id="practice-container" class="relative max-w-4xl w-full mx-auto flex flex-col justify-center">
+        
+        <!-- Live Statistics Panel -->
+        <div class="flex justify-between items-center mb-4 px-2 max-w-4xl w-full mx-auto font-sans">
+          <div class="flex items-center space-x-6">
+            <div class="flex flex-col">
+              <span class="text-xs uppercase font-extrabold tracking-wider text-slate-400">Time/Progress</span>
+              <span id="live-timer-word" class="text-3xl font-extrabold font-mono text-indigo-600 dark:text-indigo-400">30s</span>
+            </div>
+            <div class="flex flex-col">
+              <span class="text-xs uppercase font-extrabold tracking-wider text-slate-400">Live WPM</span>
+              <span id="live-wpm" class="text-3xl font-extrabold font-mono text-slate-700 dark:text-slate-200">0</span>
+            </div>
+            <div class="flex flex-col">
+              <span class="text-xs uppercase font-extrabold tracking-wider text-slate-400">Accuracy</span>
+              <span id="live-accuracy" class="text-3xl font-extrabold font-mono text-slate-700 dark:text-slate-200">100%</span>
+            </div>
+          </div>
+
+          <div class="hidden sm:flex items-center space-x-2">
+            <span class="text-xs px-2.5 py-1 rounded-lg bg-slate-100 dark:bg-slate-800 font-semibold text-slate-500 dark:text-slate-400">Tab + Enter to Quick Restart</span>
+          </div>
+        </div>
+
+        <!-- Hidden input for absolute typing precision on all platforms -->
+        <input type="text" id="hidden-input" class="absolute opacity-0 -z-10 cursor-default" autocomplete="off" autocapitalize="off" spellcheck="false">
+
+        <!-- Interactive Typing Arena Box -->
+        <div id="typing-box-container" onclick="focusTypingInput()" class="relative border-2 border-slate-200 dark:border-slate-800 bg-white/70 dark:bg-slate-900/50 backdrop-blur-xl rounded-3xl p-6 md:p-8 shadow-xl min-h-[180px] max-h-[300px] overflow-hidden flex items-center justify-center cursor-text transition-all duration-300">
+          
+          <!-- Clicking to focus helper -->
+          <div id="focus-alert" class="blur-overlay absolute inset-0 bg-slate-900/5 dark:bg-slate-900/20 flex flex-col justify-center items-center z-20 pointer-events-none opacity-0 transition-opacity duration-300">
+            <div class="px-5 py-3 rounded-2xl bg-white dark:bg-slate-900 shadow-xl border border-slate-100 dark:border-slate-800 flex items-center space-x-3 transform scale-95 transition-transform duration-300">
+              <i class="fa-solid fa-arrow-pointer text-indigo-500 animate-bounce"></i>
+              <span class="text-sm font-bold text-slate-600 dark:text-slate-300">Click anywhere inside to start typing</span>
+            </div>
+          </div>
+
+          <!-- The live-updating Word Bank representation -->
+          <div id="word-bank" class="word-box w-full max-h-[140px] overflow-y-auto text-2xl font-mono leading-relaxed select-none text-slate-400 dark:text-slate-500 transition-all duration-300">
+            <!-- Loaded words will inject here dynamically as spans -->
+          </div>
+        </div>
+
+        <!-- Live Interactive Visual Keyboard -->
+        <div class="mt-8 bg-slate-100/50 dark:bg-slate-900/40 border border-slate-200/60 dark:border-slate-800/80 rounded-2xl p-4 max-w-3xl mx-auto w-full hidden md:block">
+          <div class="flex flex-col gap-1.5 font-mono text-xs select-none" id="visual-keyboard">
+            <!-- Row 1 -->
+            <div class="flex justify-center gap-1.5 w-full">
+              <div id="key-q" class="keycap w-10 h-10 rounded-lg flex items-center justify-center font-bold bg-white dark:bg-slate-800 shadow-[0_3px_0_#cbd5e1] dark:shadow-[0_3px_0_#1e293b] text-slate-600 dark:text-slate-300">Q</div>
+              <div id="key-w" class="keycap w-10 h-10 rounded-lg flex items-center justify-center font-bold bg-white dark:bg-slate-800 shadow-[0_3px_0_#cbd5e1] dark:shadow-[0_3px_0_#1e293b] text-slate-600 dark:text-slate-300">W</div>
+              <div id="key-e" class="keycap w-10 h-10 rounded-lg flex items-center justify-center font-bold bg-white dark:bg-slate-800 shadow-[0_3px_0_#cbd5e1] dark:shadow-[0_3px_0_#1e293b] text-slate-600 dark:text-slate-300">E</div>
+              <div id="key-r" class="keycap w-10 h-10 rounded-lg flex items-center justify-center font-bold bg-white dark:bg-slate-800 shadow-[0_3px_0_#cbd5e1] dark:shadow-[0_3px_0_#1e293b] text-slate-600 dark:text-slate-300">R</div>
+              <div id="key-t" class="keycap w-10 h-10 rounded-lg flex items-center justify-center font-bold bg-white dark:bg-slate-800 shadow-[0_3px_0_#cbd5e1] dark:shadow-[0_3px_0_#1e293b] text-slate-600 dark:text-slate-300">T</div>
+              <div id="key-y" class="keycap w-10 h-10 rounded-lg flex items-center justify-center font-bold bg-white dark:bg-slate-800 shadow-[0_3px_0_#cbd5e1] dark:shadow-[0_3px_0_#1e293b] text-slate-600 dark:text-slate-300">Y</div>
+              <div id="key-u" class="keycap w-10 h-10 rounded-lg flex items-center justify-center font-bold bg-white dark:bg-slate-800 shadow-[0_3px_0_#cbd5e1] dark:shadow-[0_3px_0_#1e293b] text-slate-600 dark:text-slate-300">U</div>
+              <div id="key-i" class="keycap w-10 h-10 rounded-lg flex items-center justify-center font-bold bg-white dark:bg-slate-800 shadow-[0_3px_0_#cbd5e1] dark:shadow-[0_3px_0_#1e293b] text-slate-600 dark:text-slate-300">I</div>
+              <div id="key-o" class="keycap w-10 h-10 rounded-lg flex items-center justify-center font-bold bg-white dark:bg-slate-800 shadow-[0_3px_0_#cbd5e1] dark:shadow-[0_3px_0_#1e293b] text-slate-600 dark:text-slate-300">O</div>
+              <div id="key-p" class="keycap w-10 h-10 rounded-lg flex items-center justify-center font-bold bg-white dark:bg-slate-800 shadow-[0_3px_0_#cbd5e1] dark:shadow-[0_3px_0_#1e293b] text-slate-600 dark:text-slate-300">P</div>
+            </div>
+            <!-- Row 2 -->
+            <div class="flex justify-center gap-1.5 w-full">
+              <div id="key-a" class="keycap w-10 h-10 rounded-lg flex items-center justify-center font-bold bg-white dark:bg-slate-800 shadow-[0_3px_0_#cbd5e1] dark:shadow-[0_3px_0_#1e293b] text-slate-600 dark:text-slate-300">A</div>
+              <div id="key-s" class="keycap w-10 h-10 rounded-lg flex items-center justify-center font-bold bg-white dark:bg-slate-800 shadow-[0_3px_0_#cbd5e1] dark:shadow-[0_3px_0_#1e293b] text-slate-600 dark:text-slate-300">S</div>
+              <div id="key-d" class="keycap w-10 h-10 rounded-lg flex items-center justify-center font-bold bg-white dark:bg-slate-800 shadow-[0_3px_0_#cbd5e1] dark:shadow-[0_3px_0_#1e293b] text-slate-600 dark:text-slate-300">D</div>
+              <div id="key-f" class="keycap w-10 h-10 rounded-lg flex items-center justify-center font-bold bg-white dark:bg-slate-800 shadow-[0_3px_0_#cbd5e1] dark:shadow-[0_3px_0_#1e293b] text-slate-600 dark:text-slate-300">F</div>
+              <div id="key-g" class="keycap w-10 h-10 rounded-lg flex items-center justify-center font-bold bg-white dark:bg-slate-800 shadow-[0_3px_0_#cbd5e1] dark:shadow-[0_3px_0_#1e293b] text-slate-600 dark:text-slate-300">G</div>
+              <div id="key-h" class="keycap w-10 h-10 rounded-lg flex items-center justify-center font-bold bg-white dark:bg-slate-800 shadow-[0_3px_0_#cbd5e1] dark:shadow-[0_3px_0_#1e293b] text-slate-600 dark:text-slate-300">H</div>
+              <div id="key-j" class="keycap w-10 h-10 rounded-lg flex items-center justify-center font-bold bg-white dark:bg-slate-800 shadow-[0_3px_0_#cbd5e1] dark:shadow-[0_3px_0_#1e293b] text-slate-600 dark:text-slate-300">J</div>
+              <div id="key-k" class="keycap w-10 h-10 rounded-lg flex items-center justify-center font-bold bg-white dark:bg-slate-800 shadow-[0_3px_0_#cbd5e1] dark:shadow-[0_3px_0_#1e293b] text-slate-600 dark:text-slate-300">K</div>
+              <div id="key-l" class="keycap w-10 h-10 rounded-lg flex items-center justify-center font-bold bg-white dark:bg-slate-800 shadow-[0_3px_0_#cbd5e1] dark:shadow-[0_3px_0_#1e293b] text-slate-600 dark:text-slate-300">L</div>
+            </div>
+            <!-- Row 3 -->
+            <div class="flex justify-center gap-1.5 w-full">
+              <div id="key-z" class="keycap w-10 h-10 rounded-lg flex items-center justify-center font-bold bg-white dark:bg-slate-800 shadow-[0_3px_0_#cbd5e1] dark:shadow-[0_3px_0_#1e293b] text-slate-600 dark:text-slate-300">Z</div>
+              <div id="key-x" class="keycap w-10 h-10 rounded-lg flex items-center justify-center font-bold bg-white dark:bg-slate-800 shadow-[0_3px_0_#cbd5e1] dark:shadow-[0_3px_0_#1e293b] text-slate-600 dark:text-slate-300">X</div>
+              <div id="key-c" class="keycap w-10 h-10 rounded-lg flex items-center justify-center font-bold bg-white dark:bg-slate-800 shadow-[0_3px_0_#cbd5e1] dark:shadow-[0_3px_0_#1e293b] text-slate-600 dark:text-slate-300">C</div>
+              <div id="key-v" class="keycap w-10 h-10 rounded-lg flex items-center justify-center font-bold bg-white dark:bg-slate-800 shadow-[0_3px_0_#cbd5e1] dark:shadow-[0_3px_0_#1e293b] text-slate-600 dark:text-slate-300">V</div>
+              <div id="key-b" class="keycap w-10 h-10 rounded-lg flex items-center justify-center font-bold bg-white dark:bg-slate-800 shadow-[0_3px_0_#cbd5e1] dark:shadow-[0_3px_0_#1e293b] text-slate-600 dark:text-slate-300">B</div>
+              <div id="key-n" class="keycap w-10 h-10 rounded-lg flex items-center justify-center font-bold bg-white dark:bg-slate-800 shadow-[0_3px_0_#cbd5e1] dark:shadow-[0_3px_0_#1e293b] text-slate-600 dark:text-slate-300">N</div>
+              <div id="key-m" class="keycap w-10 h-10 rounded-lg flex items-center justify-center font-bold bg-white dark:bg-slate-800 shadow-[0_3px_0_#cbd5e1] dark:shadow-[0_3px_0_#1e293b] text-slate-600 dark:text-slate-300">M</div>
+            </div>
+            <!-- Row 4 -->
+            <div class="flex justify-center gap-1.5 w-full">
+              <div id="key-space" class="keycap w-56 h-10 rounded-lg flex items-center justify-center font-bold bg-white dark:bg-slate-800 shadow-[0_3px_0_#cbd5e1] dark:shadow-[0_3px_0_#1e293b] text-slate-400">Space</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Interactive Action Commands -->
+        <div class="mt-6 flex justify-center space-x-4">
+          <button onclick="resetTest()" class="px-6 py-3 bg-slate-800 hover:bg-slate-700 dark:bg-slate-200 dark:hover:bg-slate-100 text-white dark:text-slate-900 rounded-2xl font-bold transition-all shadow-lg flex items-center space-x-2">
+            <i class="fa-solid fa-arrow-rotate-right"></i>
+            <span>Restart Test</span>
+          </button>
+          
+          <button id="cap-mobile-kbd" onclick="focusTypingInput()" class="sm:hidden px-6 py-3 bg-indigo-500 hover:bg-indigo-600 text-white rounded-2xl font-bold transition-all shadow-lg flex items-center space-x-2">
+            <i class="fa-solid fa-keyboard"></i>
+            <span>Trigger Keyboard</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- RESULTS & ANALYTICS REPORT CARD SCREEN -->
+      <div id="result-screen" class="hidden max-w-4xl w-full mx-auto">
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+          
+          <!-- Key Metrics -->
+          <div class="lg:col-span-1 bg-white/60 dark:bg-slate-900/50 backdrop-blur-xl border border-slate-200 dark:border-slate-800 rounded-3xl p-6 flex flex-col justify-between shadow-xl">
+            <div>
+              <div class="flex items-center space-x-2.5 mb-6">
+                <span class="w-2.5 h-6 rounded-full bg-indigo-500"></span>
+                <h3 class="text-lg font-bold text-slate-800 dark:text-slate-100">Performance Metrics</h3>
+              </div>
+              
+              <div class="space-y-6">
+                <!-- WPM Card -->
+                <div class="flex justify-between items-end border-b border-slate-100 dark:border-slate-800/80 pb-3">
+                  <div>
+                    <span class="text-xs font-bold text-slate-400 uppercase tracking-wider">Final WPM</span>
+                    <h2 id="res-wpm" class="text-4xl font-extrabold text-indigo-500 font-mono">0</h2>
+                  </div>
+                  <span id="res-wpm-comp" class="text-xs text-green-500 font-bold mb-1"><i class="fa-solid fa-arrow-up mr-1"></i>New High Score!</span>
+                </div>
+                
+                <!-- Accuracy Card -->
+                <div class="flex justify-between items-end border-b border-slate-100 dark:border-slate-800/80 pb-3">
+                  <div>
+                    <span class="text-xs font-bold text-slate-400 uppercase tracking-wider">Accuracy</span>
+                    <h2 id="res-accuracy" class="text-4xl font-extrabold text-slate-800 dark:text-slate-100 font-mono">0%</h2>
+                  </div>
+                  <span id="res-raw-wpm" class="text-xs text-slate-400 mb-1">Raw WPM: 0</span>
+                </div>
+
+                <!-- Test Info grid -->
+                <div class="grid grid-cols-2 gap-4">
+                  <div class="p-3 bg-slate-50 dark:bg-slate-800/40 rounded-xl">
+                    <span class="text-[10px] uppercase font-bold text-slate-400">Mode / Configuration</span>
+                    <p id="res-mode-info" class="text-sm font-extrabold text-slate-700 dark:text-slate-200 mt-1">Time (30s)</p>
+                  </div>
+                  <div class="p-3 bg-slate-50 dark:bg-slate-800/40 rounded-xl">
+                    <span class="text-[10px] uppercase font-bold text-slate-400">Total Key Hits</span>
+                    <p id="res-keys-info" class="text-sm font-extrabold text-slate-700 dark:text-slate-200 mt-1">240 / 12 errors</p>
+                  </div>
+                </div>
+
+                <!-- Keystroke Heatmap/Struggle Keys -->
+                <div class="p-4 bg-red-500/5 border border-red-500/10 rounded-2xl">
+                  <span class="text-xs uppercase font-extrabold tracking-wider text-red-500 flex items-center gap-1.5 mb-2">
+                    <i class="fa-solid fa-triangle-exclamation"></i> Stuck Keys (Errors)
+                  </span>
+                  <div id="stuck-keys-list" class="flex flex-wrap gap-1.5 text-xs font-mono">
+                    <!-- Loaded dynamically -->
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div class="mt-8 pt-4 border-t border-slate-100 dark:border-slate-800 flex flex-col space-y-2">
+              <button onclick="resetTest()" class="w-full py-3 bg-indigo-500 hover:bg-indigo-600 text-white rounded-2xl font-bold transition-all shadow-lg flex items-center justify-center space-x-2">
+                <i class="fa-solid fa-rotate-left"></i>
+                <span>Practice Again</span>
+              </button>
+              
+              <button onclick="copyTestReport()" class="w-full py-3 border border-slate-200 dark:border-slate-800 text-slate-600 dark:text-slate-300 rounded-2xl font-bold hover:bg-slate-100 dark:hover:bg-slate-800 transition-all flex items-center justify-center space-x-2">
+                <i class="fa-solid fa-copy"></i>
+                <span id="share-report-btn-txt">Copy Report Summary</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- Dynamic Graph Area -->
+          <div class="lg:col-span-2 bg-white/60 dark:bg-slate-900/50 backdrop-blur-xl border border-slate-200 dark:border-slate-800 rounded-3xl p-6 flex flex-col shadow-xl">
+            <div class="flex items-center justify-between mb-4">
+              <div class="flex items-center space-x-2.5">
+                <span class="w-2.5 h-6 rounded-full bg-purple-500"></span>
+                <h3 class="text-lg font-bold text-slate-800 dark:text-slate-100">WPM and Error Timeline</h3>
+              </div>
+              <span class="text-xs text-slate-400 font-semibold font-mono">Realtime analysis</span>
+            </div>
+            
+            <div class="flex-1 min-h-[300px] flex items-center justify-center">
+              <canvas id="wpmChart" class="w-full h-full"></canvas>
+            </div>
+          </div>
+          
+        </div>
+      </div>
+
+    </main>
+
+    <!-- Leaderboard & Past Performance Segment -->
+    <section class="max-w-4xl w-full mx-auto px-4 mt-8">
+      <div class="bg-white/40 dark:bg-slate-900/30 border border-slate-200 dark:border-slate-800 rounded-3xl p-6">
+        <div class="flex items-center justify-between mb-4">
+          <div class="flex items-center space-x-2">
+            <i class="fa-solid fa-history text-indigo-500"></i>
+            <h4 class="text-base font-bold text-slate-800 dark:text-slate-100">Personal High Scores</h4>
+          </div>
+          <button onclick="clearHistory()" class="text-xs font-semibold text-red-500 hover:text-red-600 transition-all">Clear History</button>
+        </div>
+
+        <div class="overflow-x-auto">
+          <table class="w-full text-left text-sm">
+            <thead>
+              <tr class="text-slate-400 border-b border-slate-100 dark:border-slate-800">
+                <th class="pb-2 font-semibold">Mode / Configuration</th>
+                <th class="pb-2 font-semibold">WPM</th>
+                <th class="pb-2 font-semibold">Accuracy</th>
+                <th class="pb-2 font-semibold">Total Keys</th>
+                <th class="pb-2 font-semibold">Date Completed</th>
+              </tr>
+            </thead>
+            <tbody id="history-rows" class="divide-y divide-slate-100 dark:divide-slate-800 text-slate-700 dark:text-slate-300">
+              <!-- Dynamically populated rows from LocalStorage -->
+            </tbody>
+          </table>
+          <div id="no-history" class="text-center py-6 text-slate-400 text-xs hidden">
+            No completed tests yet. Start typing to set a personal record!
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="max-w-6xl w-full mx-auto px-4 mt-12 text-center">
+      <p class="text-xs text-slate-400">
+        Built for ultimate efficiency and raw testing speeds. Press <kbd class="px-1.5 py-0.5 rounded bg-slate-200 dark:bg-slate-800 font-mono">Tab</kbd> then <kbd class="px-1.5 py-0.5 rounded bg-slate-200 dark:bg-slate-800 font-mono">Enter</kbd> to quickly restart the current typing test.
+      </p>
+    </footer>
+
+  </div>
+
+  <script>
+    /* ==========================================
+       WORD, QUOTE & SYNTAX DATABASES
+       ========================================== */
+    const wordBankList = [
+      "the", "be", "to", "of", "and", "a", "in", "that", "have", "i", "it", "for", "not", "on", "with", "he", "as", "you", "do", "at", 
+      "this", "but", "his", "by", "from", "they", "we", "say", "her", "she", "or", "an", "will", "my", "one", "all", "would", "there", 
+      "their", "what", "so", "up", "out", "if", "about", "who", "get", "which", "go", "me", "when", "make", "can", "like", "time", "no", 
+      "just", "him", "know", "take", "people", "into", "year", "your", "good", "some", "could", "them", "see", "other", "than", "then", 
+      "now", "look", "only", "come", "its", "over", "think", "also", "back", "after", "use", "two", "how", "our", "work", "first", "well", 
+      "way", "even", "new", "want", "because", "any", "these", "give", "day", "most", "us", "science", "technology", "nature", "galaxy", 
+      "nebula", "matrix", "compiler", "variable", "function", "development", "efficiency", "performance", "keyboard", "aesthetic", "minimalist"
+    ];
+
+    const quotesDatabase = {
+      short: [
+        "In the middle of every difficulty lies opportunity.",
+        "Simplicity is the ultimate sophistication.",
+        "Move fast and break things.",
+        "Talk is cheap. Show me the code.",
+        "Be yourself; everyone else is already taken."
+      ],
+      medium: [
+        "The best way to predict the future is to invent it. Do not wait for opportunities, construct them yourself with patience.",
+        "All our dreams can come true, if we have the courage to pursue them, regardless of the odds and mistakes along the way.",
+        "You miss one hundred percent of the shots you don't take. Believing in yourself is the primary stepping stone to victory."
+      ],
+      long: [
+        "Success is not final, failure is not fatal: it is the courage to continue that counts. Those who dare to fail miserably can achieve greatly. Keep moving forward day and night.",
+        "Your time is limited, so don't waste it living someone else's life. Don't be trapped by dogma, which is living with the results of other people's thinking. Have the courage to follow your heart."
+      ]
+    };
+
+    const codeDatabase = {
+      js: [
+        "const calculateWpm = (chars, time) => Math.round((chars / 5) / (time / 60));",
+        "document.addEventListener('keydown', (event) => { if (event.key === 'Tab') reset(); });",
+        "const uniqueArray = [...new Set(inputValues.map(item => item.trimmed()))];",
+        "fetch('/api/scores').then(res => res.json()).then(data => updateLeaderboard(data));"
+      ],
+      python: [
+        "def quick_sort(arr):\n    return sorted(arr) if len(arr) <= 1 else sorted(arr)",
+        "list_comprehension = [x**2 for x in range(10) if x % 2 == 0]",
+        "with open('scores.txt', 'r') as file:\n    data = file.readlines()",
+        "import math\nprint(f'WPM score: {math.ceil(hits / 5)}') shadow = True"
+      ],
+      css: [
+        "body { font-family: 'Plus Jakarta Sans', sans-serif; display: flex; }",
+        "@keyframes blink { 0%, 100% { opacity: 1; } 50% { opacity: 0; } }",
+        ".keycap.active { transform: scale(0.95); box-shadow: none; }",
+        "border: 2px solid border-slate-200; backdrop-filter: blur(10px);"
+      ]
+    };
+
+    /* ==========================================
+       APPLICATION STATE
+       ========================================== */
+    let currentMode = 'time'; // 'time', 'words', 'quotes', 'code'
+    let timeLimit = 30; // seconds
+    let wordLimit = 25; // number of words
+    let quoteLength = 'short'; // short, medium, long
+    let codeLanguage = 'js'; // js, python, css
+    
+    let isTestActive = false;
+    let isTestFinished = false;
+    let currentWordIndex = 0;
+    let currentCharIndex = 0;
+    
+    let words = [];
+    let typedCharsCount = 0;
+    let errorCharsCount = 0;
+    
+    let startTime = null;
+    let testTimerInterval = null;
+    let elapsedSeconds = 0;
+
+    // Track struggles to display in result-screen
+    let errorKeysTracker = {}; 
+    
+    // Performance metrics tracker
+    let liveWPMHistory = [];
+    let liveTimeHistory = [];
+    let liveAccuracyHistory = [];
+    let wpmChartInstance = null;
+
+    // Sound switches & Synth Setup
+    let soundProfile = 'blue'; // 'blue', 'red', 'typewriter', 'mute'
+    let audioCtx = null;
+
+    /* ==========================================
+       THEME SYSTEM SETUP & CONFIGS
+       ========================================== */
+    const themes = {
+      slate: {
+        dark: true,
+        bg: 'bg-[#0f172a]', 
+        text: 'text-[#e2e8f0]',
+        boxBg: 'bg-[#1e293b]/70',
+        borderColor: 'border-[#334155]',
+        accent: '#6366f1', // Indigo-500
+        accentText: 'text-[#818cf8]',
+        wordInactive: 'text-[#64748b]',
+        wordCorrect: 'text-[#f1f5f9]',
+        wordIncorrect: 'text-[#ef4444]'
+      },
+      nord: {
+        dark: true,
+        bg: 'bg-[#2e3440]',
+        text: 'text-[#d8dee9]',
+        boxBg: 'bg-[#3b4252]/70',
+        borderColor: 'border-[#4c566a]',
+        accent: '#88c0d0', 
+        accentText: 'text-[#8fbcbb]',
+        wordInactive: 'text-[#4c566a]',
+        wordCorrect: 'text-[#eceff4]',
+        wordIncorrect: 'text-[#bf616a]'
+      },
+      cyberpunk: {
+        dark: true,
+        bg: 'bg-[#1a1a1a]',
+        text: 'text-[#f3f4f6]',
+        boxBg: 'bg-[#262626]/80',
+        borderColor: 'border-yellow-400',
+        accent: '#facc15', // Neon Yellow
+        accentText: 'text-yellow-400',
+        wordInactive: 'text-[#525252]',
+        wordCorrect: 'text-yellow-400',
+        wordIncorrect: 'text-[#f43f5e]'
+      },
+      light: {
+        dark: false,
+        bg: 'bg-[#f8fafc]',
+        text: 'text-[#1e293b]',
+        boxBg: 'bg-white/80',
+        borderColor: 'border-[#e2e8f0]',
+        accent: '#4f46e5',
+        accentText: 'text-[#4f46e5]',
+        wordInactive: 'text-[#94a3b8]',
+        wordCorrect: 'text-[#0f172a]',
+        wordIncorrect: 'text-[#dc2626]'
+      },
+      forest: {
+        dark: true,
+        bg: 'bg-[#022c22]', 
+        text: 'text-[#f0fdf4]',
+        boxBg: 'bg-[#064e3b]/80',
+        borderColor: 'border-[#0f766e]',
+        accent: '#10b981', 
+        accentText: 'text-[#34d399]',
+        wordInactive: 'text-[#047857]',
+        wordCorrect: 'text-[#ecfdf5]',
+        wordIncorrect: 'text-[#f43f5e]'
+      }
+    };
+
+    let activeTheme = 'slate';
+
+    function setTheme(themeKey) {
+      activeTheme = themeKey;
+      const theme = themes[themeKey];
+      const htmlEl = document.documentElement;
+      
+      if (theme.dark) {
+        htmlEl.classList.add('dark');
+      } else {
+        htmlEl.classList.remove('dark');
+      }
+
+      document.body.className = `h-full font-sans transition-colors duration-300 overflow-x-hidden flex flex-col justify-between ${theme.bg} ${theme.text}`;
+      
+      const container = document.getElementById('typing-box-container');
+      container.className = `relative border-2 ${theme.borderColor} ${theme.boxBg} backdrop-blur-xl rounded-3xl p-6 md:p-8 shadow-xl min-h-[180px] max-h-[300px] overflow-hidden flex items-center justify-center cursor-text transition-all duration-300`;
+
+      const configPanel = document.getElementById('config-panel');
+      configPanel.className = `mb-8 p-3 rounded-2xl bg-slate-50 dark:bg-slate-900/60 border ${theme.borderColor} flex flex-wrap items-center justify-between gap-4 shadow-sm max-w-4xl mx-auto w-full`;
+
+      document.getElementById('theme-menu').className = `hidden absolute right-0 mt-2 w-48 rounded-2xl border ${theme.borderColor} bg-white dark:bg-slate-900 shadow-2xl p-2 z-50`;
+
+      updateWordColors();
+      document.getElementById('theme-menu').classList.add('hidden');
+    }
+
+    function toggleThemeMenu() {
+      document.getElementById('sound-menu').classList.add('hidden');
+      document.getElementById('theme-menu').classList.toggle('hidden');
+    }
+
+    function toggleSoundMenu() {
+      document.getElementById('theme-menu').classList.add('hidden');
+      document.getElementById('sound-menu').classList.toggle('hidden');
+    }
+
+    window.addEventListener('click', (e) => {
+      const themeBtn = document.getElementById('theme-menu-btn');
+      const themeMenu = document.getElementById('theme-menu');
+      if (themeBtn && themeMenu && !themeBtn.contains(e.target) && !themeMenu.contains(e.target)) {
+        themeMenu.classList.add('hidden');
+      }
+
+      const soundBtn = document.getElementById('sound-profile-btn');
+      const soundMenu = document.getElementById('sound-menu');
+      if (soundBtn && soundMenu && !soundBtn.contains(e.target) && !soundMenu.contains(e.target)) {
+        soundMenu.classList.add('hidden');
+      }
+    });
+
+    /* ==========================================
+       MECHANICAL KEYBOARD ACOUSTIC SYNTHESIZER
+       ========================================== */
+    function initAudio() {
+      if (!audioCtx) {
+        audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+      }
+    }
+
+    function playKeySound(type = 'click') {
+      if (soundProfile === 'mute') return;
+      initAudio();
+      if (!audioCtx) return;
+
+      const pitchMod = Math.random() * 0.15 - 0.075; 
+
+      const osc = audioCtx.createOscillator();
+      const gainNode = audioCtx.createGain();
+      const filter = audioCtx.createBiquadFilter();
+
+      osc.connect(filter);
+      filter.connect(gainNode);
+      gainNode.connect(audioCtx.destination);
+
+      if (soundProfile === 'blue') {
+        // High-pitched clicky
+        if (type === 'error') {
+          osc.type = 'sawtooth';
+          osc.frequency.setValueAtTime(130, audioCtx.currentTime);
+          filter.type = 'lowpass';
+          filter.frequency.setValueAtTime(300, audioCtx.currentTime);
+          gainNode.gain.setValueAtTime(0.12, audioCtx.currentTime);
+          gainNode.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + 0.12);
+        } else if (type === 'space') {
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(170 * (1 + pitchMod), audioCtx.currentTime);
+          filter.type = 'bandpass';
+          filter.frequency.setValueAtTime(300, audioCtx.currentTime);
+          gainNode.gain.setValueAtTime(0.2, audioCtx.currentTime);
+          gainNode.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + 0.09);
+        } else {
+          osc.type = 'triangle';
+          osc.frequency.setValueAtTime(550 * (1 + pitchMod), audioCtx.currentTime);
+          filter.type = 'bandpass';
+          filter.frequency.setValueAtTime(1300, audioCtx.currentTime);
+          gainNode.gain.setValueAtTime(0.15, audioCtx.currentTime);
+          gainNode.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + 0.04);
+        }
+      } else if (soundProfile === 'red') {
+        // Quiet, smooth creamy clacks
+        if (type === 'error') {
+          osc.type = 'triangle';
+          osc.frequency.setValueAtTime(100, audioCtx.currentTime);
+          gainNode.gain.setValueAtTime(0.1, audioCtx.currentTime);
+          gainNode.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + 0.1);
+        } else if (type === 'space') {
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(110 * (1 + pitchMod), audioCtx.currentTime);
+          gainNode.gain.setValueAtTime(0.18, audioCtx.currentTime);
+          gainNode.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + 0.1);
+        } else {
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(250 * (1 + pitchMod), audioCtx.currentTime);
+          gainNode.gain.setValueAtTime(0.15, audioCtx.currentTime);
+          gainNode.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + 0.06);
+        }
+      } else if (soundProfile === 'typewriter') {
+        // Retro Typewriter metallic sounds
+        if (type === 'error') {
+          osc.type = 'square';
+          osc.frequency.setValueAtTime(80, audioCtx.currentTime);
+          gainNode.gain.setValueAtTime(0.1, audioCtx.currentTime);
+          gainNode.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + 0.15);
+        } else if (type === 'space') {
+          osc.type = 'triangle';
+          osc.frequency.setValueAtTime(140, audioCtx.currentTime);
+          gainNode.gain.setValueAtTime(0.25, audioCtx.currentTime);
+          gainNode.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + 0.2);
+        } else {
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(950 * (1 + pitchMod), audioCtx.currentTime);
+          filter.type = 'highpass';
+          filter.frequency.setValueAtTime(1500, audioCtx.currentTime);
+          gainNode.gain.setValueAtTime(0.12, audioCtx.currentTime);
+          gainNode.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + 0.08);
+        }
+      }
+
+      osc.start();
+      osc.stop(audioCtx.currentTime + 0.25);
+    }
+
+    function setSoundProfile(profile) {
+      soundProfile = profile;
+      const soundText = document.getElementById('sound-text');
+      const soundIcon = document.getElementById('sound-icon');
+
+      if (profile === 'blue') {
+        soundIcon.className = "fa-solid fa-volume-high text-indigo-500";
+        soundText.textContent = "MX Blue (Clicky)";
+      } else if (profile === 'red') {
+        soundIcon.className = "fa-solid fa-volume-high text-emerald-500";
+        soundText.textContent = "MX Red (Linear)";
+      } else if (profile === 'typewriter') {
+        soundIcon.className = "fa-solid fa-volume-high text-amber-500";
+        soundText.textContent = "Retro Typewriter";
+      } else {
+        soundIcon.className = "fa-solid fa-volume-xmark text-slate-400";
+        soundText.textContent = "Muted";
+      }
+
+      document.getElementById('sound-menu').classList.add('hidden');
+    }
+
+    /* ==========================================
+       TYPING CORE ENGINE LOGIC
+       ========================================== */
+    function generateWords() {
+      words = [];
+      errorKeysTracker = {};
+
+      if (currentMode === 'time' || currentMode === 'words') {
+        const count = currentMode === 'time' ? 120 : wordLimit;
+        for (let i = 0; i < count; i++) {
+          const randomIndex = Math.floor(Math.random() * wordBankList.length);
+          words.push(wordBankList[randomIndex]);
+        }
+      } else if (currentMode === 'quotes') {
+        const possibleQuotes = quotesDatabase[quoteLength];
+        const randomQuote = possibleQuotes[Math.floor(Math.random() * possibleQuotes.length)];
+        words = randomQuote.split(' ');
+      } else if (currentMode === 'code') {
+        const possibleCodes = codeDatabase[codeLanguage];
+        const randomCode = possibleCodes[Math.floor(Math.random() * possibleCodes.length)];
+        words = randomCode.split(' ');
+      }
+    }
+
+    function renderWords() {
+      const wordBankDiv = document.getElementById('word-bank');
+      wordBankDiv.innerHTML = '';
+      
+      words.forEach((word, wordIdx) => {
+        const wordSpan = document.createElement('span');
+        wordSpan.className = 'word inline-block mr-4 mb-2 transition-all duration-150';
+        wordSpan.id = `word-${wordIdx}`;
+        
+        for (let charIdx = 0; charIdx < word.length; charIdx++) {
+          const charSpan = document.createElement('span');
+          charSpan.textContent = word[charIdx];
+          charSpan.className = 'char font-mono';
+          charSpan.id = `word-${wordIdx}-char-${charIdx}`;
+          wordSpan.appendChild(charSpan);
+        }
+        wordBankDiv.appendChild(wordSpan);
+      });
+
+      updateCaret();
+      updateWordColors();
+    }
+
+    function focusTypingInput() {
+      if (isTestFinished) return;
+      document.getElementById('hidden-input').focus();
+    }
+
+    function handleFocusAlerts() {
+      const hiddenInput = document.getElementById('hidden-input');
+      const alertOverlay = document.getElementById('focus-alert');
+      
+      hiddenInput.addEventListener('focus', () => {
+        alertOverlay.style.opacity = '0';
+        document.getElementById('typing-box-container').classList.add('border-indigo-500', 'ring-4', 'ring-indigo-500/10');
+      });
+
+      hiddenInput.addEventListener('blur', () => {
+        if (!isTestFinished) {
+          alertOverlay.style.opacity = '1';
+        }
+        document.getElementById('typing-box-container').classList.remove('border-indigo-500', 'ring-4', 'ring-indigo-500/10');
+      });
+    }
+
+    // Set config modes
+    function setMode(mode) {
+      currentMode = mode;
+      
+      const configIds = ['sub-config-time', 'sub-config-words', 'sub-config-quotes', 'sub-config-code'];
+      configIds.forEach(id => document.getElementById(id).classList.add('hidden'));
+
+      // Highlight correct active button
+      ['mode-time', 'mode-words', 'mode-quotes', 'mode-code'].forEach(id => {
+        const btn = document.getElementById(id);
+        if (id === `mode-${mode}`) {
+          btn.className = "px-4 py-1.5 rounded-lg text-sm font-semibold transition-all shadow-sm text-indigo-600 dark:text-indigo-400 bg-white dark:bg-slate-900";
+        } else {
+          btn.className = "px-4 py-1.5 rounded-lg text-sm font-semibold transition-all text-slate-500 hover:text-slate-700 dark:text-slate-400 dark:hover:text-slate-200";
+        }
+      });
+
+      document.getElementById(`sub-config-${mode}`).classList.remove('hidden');
+      resetTest();
+    }
+
+    function setTimeLimit(seconds) {
+      timeLimit = seconds;
+      document.querySelectorAll('.time-opt').forEach(btn => {
+        if (parseInt(btn.getAttribute('data-val')) === seconds) {
+          btn.className = "time-opt px-3 py-1.5 rounded-lg text-indigo-600 dark:text-indigo-400 font-bold bg-white dark:bg-slate-900 shadow-sm transition-all";
+        } else {
+          btn.className = "time-opt px-3 py-1.5 rounded-lg text-slate-500 hover:text-indigo-500 transition-all";
+        }
+      });
+      resetTest();
+    }
+
+    function setWordLimit(count) {
+      wordLimit = count;
+      document.querySelectorAll('.word-opt').forEach(btn => {
+        if (parseInt(btn.getAttribute('data-val')) === count) {
+          btn.className = "word-opt px-3 py-1.5 rounded-lg text-indigo-600 dark:text-indigo-400 font-bold bg-white dark:bg-slate-900 shadow-sm transition-all";
+        } else {
+          btn.className = "word-opt px-3 py-1.5 rounded-lg text-slate-500 hover:text-indigo-500 transition-all";
+        }
+      });
+      resetTest();
+    }
+
+    function setQuoteLength(length) {
+      quoteLength = length;
+      document.querySelectorAll('.quote-opt').forEach(btn => {
+        if (btn.getAttribute('data-val') === length) {
+          btn.className = "quote-opt px-3 py-1.5 rounded-lg text-indigo-600 dark:text-indigo-400 font-bold bg-white dark:bg-slate-900 shadow-sm transition-all";
+        } else {
+          btn.className = "quote-opt px-3 py-1.5 rounded-lg text-slate-500 hover:text-indigo-500 transition-all";
+        }
+      });
+      resetTest();
+    }
+
+    function setCodeLanguage(lang) {
+      codeLanguage = lang;
+      document.querySelectorAll('.code-opt').forEach(btn => {
+        if (btn.getAttribute('data-val') === lang) {
+          btn.className = "code-opt px-3 py-1.5 rounded-lg text-indigo-600 dark:text-indigo-400 font-bold bg-white dark:bg-slate-900 shadow-sm transition-all";
+        } else {
+          btn.className = "code-opt px-3 py-1.5 rounded-lg text-slate-500 hover:text-indigo-500 transition-all";
+        }
+      });
+      resetTest();
+    }
+
+    /* ==========================================
+       REAL-TIME TYPING METRICS CALCULATIONS
+       ========================================== */
+    function startTimer() {
+      startTime = new Date();
+      isTestActive = true;
+      elapsedSeconds = 0;
+      liveWPMHistory = [];
+      liveTimeHistory = [];
+      liveAccuracyHistory = [];
+
+      testTimerInterval = setInterval(() => {
+        elapsedSeconds++;
+        let timeLeft = timeLimit - elapsedSeconds;
+
+        if (currentMode === 'time') {
+          document.getElementById('live-timer-word').textContent = `${timeLeft}s`;
+          if (timeLeft <= 0) {
+            endTest();
+            return;
+          }
+        } else {
+          document.getElementById('live-timer-word').textContent = `${elapsedSeconds}s`;
+        }
+
+        const currentWPM = calculateInstantWPM();
+        const currentAcc = calculateInstantAccuracy();
+        
+        liveWPMHistory.push(currentWPM);
+        liveTimeHistory.push(elapsedSeconds);
+        liveAccuracyHistory.push(currentAcc);
+
+        document.getElementById('live-wpm').textContent = currentWPM;
+        document.getElementById('live-accuracy').textContent = `${currentAcc}%`;
+        
+      }, 1000);
+    }
+
+    function calculateInstantWPM() {
+      if (elapsedSeconds <= 0) return 0;
+      const minutes = elapsedSeconds / 60;
+      const wpm = Math.round((typedCharsCount / 5) / minutes);
+      return Math.max(0, wpm);
+    }
+
+    function calculateInstantAccuracy() {
+      if (typedCharsCount === 0) return 100;
+      const accurateKeys = typedCharsCount - errorCharsCount;
+      return Math.max(0, Math.min(100, Math.round((accurateKeys / typedCharsCount) * 100)));
+    }
+
+    /* ==========================================
+       DYNAMICS COLORS AND CARET CONTROLLER
+       ========================================== */
+    function updateWordColors() {
+      const theme = themes[activeTheme];
+      
+      words.forEach((word, wordIdx) => {
+        const wordSpan = document.getElementById(`word-${wordIdx}`);
+        if (!wordSpan) return;
+
+        if (wordIdx < currentWordIndex) {
+          wordSpan.style.opacity = '1';
+        } else if (wordIdx === currentWordIndex) {
+          wordSpan.style.opacity = '1';
+        } else {
+          wordSpan.style.opacity = '0.5';
+          wordSpan.querySelectorAll('.char').forEach(charSpan => {
+            charSpan.className = `char font-mono ${theme.wordInactive}`;
+          });
+        }
+      });
+    }
+
+    function updateCaret() {
+      document.querySelectorAll('.char').forEach(c => {
+        c.classList.remove('border-l-2', 'border-indigo-500', 'dark:border-indigo-400', 'caret-blink');
+      });
+
+      const currentCharSpan = document.getElementById(`word-${currentWordIndex}-char-${currentCharIndex}`);
+      if (currentCharSpan) {
+        currentCharSpan.classList.add('border-l-2', 'border-indigo-500', 'dark:border-indigo-400', 'caret-blink');
+        
+        const wordBox = document.getElementById('word-bank');
+        const activeWordSpan = document.getElementById(`word-${currentWordIndex}`);
+        if (activeWordSpan) {
+          const offsetTop = activeWordSpan.offsetTop;
+          wordBox.scrollTo({
+            top: offsetTop - 45,
+            behavior: 'smooth'
+          });
+        }
+      }
+    }
+
+    /* ==========================================
+       KEYBOARD INTERRUPT HANDLERS
+       ========================================== */
+    function highlightOnScreenKey(key, activate = true) {
+      if (!key) return;
+      let cleanKey = key.toLowerCase();
+      if (cleanKey === ' ') cleanKey = 'space';
+
+      const keyElement = document.getElementById(`key-${cleanKey}`);
+      if (keyElement) {
+        if (activate) {
+          keyElement.classList.add('active', 'bg-indigo-500', 'text-white', 'shadow-none');
+          keyElement.classList.remove('bg-white', 'dark:bg-slate-800');
+        } else {
+          keyElement.classList.remove('active', 'bg-indigo-500', 'text-white', 'shadow-none');
+          keyElement.classList.add('bg-white', 'dark:bg-slate-800');
+        }
+      }
+    }
+
+    function setupTypingEngine() {
+      const hiddenInput = document.getElementById('hidden-input');
+
+      // Sync keyboard visual styles
+      hiddenInput.addEventListener('keydown', (e) => {
+        highlightOnScreenKey(e.key, true);
+      });
+      hiddenInput.addEventListener('keyup', (e) => {
+        highlightOnScreenKey(e.key, false);
+      });
+
+      hiddenInput.addEventListener('input', (e) => {
+        if (isTestFinished) return;
+        
+        if (!isTestActive && !isTestFinished) {
+          startTimer();
+        }
+
+        const typedString = hiddenInput.value;
+        const currentWord = words[currentWordIndex];
+        
+        // Next word space triggers
+        if (typedString.endsWith(' ')) {
+          const wordWithoutSpace = typedString.trim();
+          
+          if (wordWithoutSpace === currentWord) {
+            playKeySound('space');
+            typedCharsCount += currentWord.length + 1;
+          } else {
+            playKeySound('error');
+            errorCharsCount += Math.abs(currentWord.length - wordWithoutSpace.length);
+            typedCharsCount += wordWithoutSpace.length + 1;
+            
+            // Log the incorrect character to error keys list
+            const incorrectKey = currentWord[currentCharIndex] || 'space';
+            errorKeysTracker[incorrectKey] = (errorKeysTracker[incorrectKey] || 0) + 1;
+
+            for (let i = currentCharIndex; i < currentWord.length; i++) {
+              const wrongChar = document.getElementById(`word-${currentWordIndex}-char-${i}`);
+              if (wrongChar) wrongChar.classList.add('text-red-500', 'underline');
+            }
+          }
+
+          currentWordIndex++;
+          currentCharIndex = 0;
+          hiddenInput.value = '';
+
+          // End conditions for word count & quote modes
+          if ((currentMode === 'words' && currentWordIndex >= wordLimit) || 
+              ((currentMode === 'quotes' || currentMode === 'code') && currentWordIndex >= words.length)) {
+            endTest();
+            return;
+          }
+
+          updateWordColors();
+          updateCaret();
+          return;
+        }
+
+        currentCharIndex = typedString.length;
+        const theme = themes[activeTheme];
+
+        // Highlight matching characters
+        for (let i = 0; i < currentWord.length; i++) {
+          const charSpan = document.getElementById(`word-${currentWordIndex}-char-${i}`);
+          if (!charSpan) continue;
+
+          if (i < typedString.length) {
+            if (typedString[i] === currentWord[i]) {
+              charSpan.className = `char font-mono text-emerald-500 dark:text-emerald-400 font-bold`;
+            } else {
+              charSpan.className = `char font-mono text-red-500 dark:text-red-400 underline font-bold`;
+              errorCharsCount++;
+              
+              // Register struggling keycaps
+              const failedKey = currentWord[i];
+              errorKeysTracker[failedKey] = (errorKeysTracker[failedKey] || 0) + 1;
+            }
+          } else {
+            charSpan.className = `char font-mono ${theme.wordInactive}`;
+          }
+        }
+
+        if (typedString.length > 0) {
+          const lastCharIdx = typedString.length - 1;
+          if (typedString[lastCharIdx] === currentWord[lastCharIdx]) {
+            playKeySound('click');
+          } else {
+            playKeySound('error');
+          }
+        }
+
+        if (typedString.length > currentWord.length) {
+          playKeySound('error');
+          errorCharsCount++;
+        }
+
+        updateCaret();
+      });
+
+      // Quick restarters
+      window.addEventListener('keydown', (e) => {
+        if (e.key === 'Tab') {
+          e.preventDefault(); 
+          window.addEventListener('keydown', function enterHook(e2) {
+            if (e2.key === 'Enter') {
+              resetTest();
+              window.removeEventListener('keydown', enterHook);
+            }
+          });
+        }
+      });
+    }
+
+    /* ==========================================
+       TEST CONCLUSION & ANALYSIS RENDER
+       ========================================== */
+    function renderStuckKeys() {
+      const trackerContainer = document.getElementById('stuck-keys-list');
+      trackerContainer.innerHTML = '';
+
+      const sortedStruggles = Object.entries(errorKeysTracker)
+        .sort((a, b) => b[1] - a[1])
+        .slice(0, 6);
+
+      if (sortedStruggles.length === 0) {
+        trackerContainer.innerHTML = `<span class="text-slate-400 italic">Excellent accuracy! No stuck keys.</span>`;
+        return;
+      }
+
+      sortedStruggles.forEach(([key, count]) => {
+        const keyItem = document.createElement('span');
+        keyItem.className = 'px-2 py-1 rounded bg-red-500/10 text-red-500 border border-red-500/20 flex items-center space-x-1';
+        keyItem.innerHTML = `<span>Key: <b>${key.toUpperCase()}</b></span><span class="text-[10px] bg-red-500 text-white px-1.5 py-0.2 rounded-full font-sans">${count}</span>`;
+        trackerContainer.appendChild(keyItem);
+      });
+    }
+
+    function endTest() {
+      clearInterval(testTimerInterval);
+      isTestActive = false;
+      isTestFinished = true;
+      
+      document.getElementById('hidden-input').blur();
+      
+      const finalWPM = calculateInstantWPM();
+      const finalAccuracy = calculateInstantAccuracy();
+      const rawWpm = Math.round((typedCharsCount / 5) / (elapsedSeconds / 60));
+
+      document.getElementById('practice-container').classList.add('hidden');
+      document.getElementById('config-panel').classList.add('hidden');
+      document.getElementById('result-screen').classList.remove('hidden');
+
+      document.getElementById('res-wpm').textContent = finalWPM;
+      document.getElementById('res-accuracy').textContent = `${finalAccuracy}%`;
+      document.getElementById('res-raw-wpm').textContent = `Raw WPM: ${isNaN(rawWpm) ? 0 : rawWpm}`;
+      
+      let modeText = '';
+      if (currentMode === 'time') modeText = `Time (${timeLimit}s)`;
+      else if (currentMode === 'words') modeText = `Words (${wordLimit})`;
+      else if (currentMode === 'quotes') modeText = `Quotes (${quoteLength})`;
+      else if (currentMode === 'code') modeText = `Code Syntax (${codeLanguage})`;
+
+      document.getElementById('res-mode-info').textContent = modeText;
+      document.getElementById('res-keys-info').textContent = `${typedCharsCount} hits / ${errorCharsCount} errors`;
+
+      renderStuckKeys();
+      saveToHistory(finalWPM, finalAccuracy);
+      buildPerformanceChart();
+    }
+
+    function resetTest() {
+      clearInterval(testTimerInterval);
+      isTestActive = false;
+      isTestFinished = false;
+      
+      currentWordIndex = 0;
+      currentCharIndex = 0;
+      typedCharsCount = 0;
+      errorCharsCount = 0;
+      elapsedSeconds = 0;
+      errorKeysTracker = {};
+
+      generateWords();
+      renderWords();
+
+      document.getElementById('live-timer-word').textContent = currentMode === 'time' ? `${timeLimit}s` : '0s';
+      document.getElementById('live-wpm').textContent = '0';
+      document.getElementById('live-accuracy').textContent = '100%';
+
+      document.getElementById('practice-container').classList.remove('hidden');
+      document.getElementById('config-panel').classList.remove('hidden');
+      document.getElementById('result-screen').classList.add('hidden');
+
+      setTimeout(() => {
+        focusTypingInput();
+      }, 50);
+    }
+
+    /* ==========================================
+       ANALYTICAL CHART DESIGN
+       ========================================== */
+    function buildPerformanceChart() {
+      const ctx = document.getElementById('wpmChart').getContext('2d');
+      
+      if (wpmChartInstance) {
+        wpmChartInstance.destroy();
+      }
+
+      if (liveTimeHistory.length === 0) {
+        liveTimeHistory = [1];
+        liveWPMHistory = [calculateInstantWPM()];
+        liveAccuracyHistory = [calculateInstantAccuracy()];
+      }
+
+      const accentColor = themes[activeTheme].accent;
+
+      wpmChartInstance = new Chart(ctx, {
+        type: 'line',
+        data: {
+          labels: liveTimeHistory.map(t => `${t}s`),
+          datasets: [
+            {
+              label: 'Keystroke speed (WPM)',
+              data: liveWPMHistory,
+              borderColor: accentColor,
+              backgroundColor: 'rgba(99, 102, 241, 0.15)',
+              borderWidth: 3,
+              fill: true,
+              tension: 0.35,
+              yAxisID: 'y'
+            },
+            {
+              label: 'Interactive Accuracy (%)',
+              data: liveAccuracyHistory,
+              borderColor: '#10b981', 
+              backgroundColor: 'transparent',
+              borderWidth: 2,
+              borderDash: [5, 5],
+              tension: 0.1,
+              yAxisID: 'y1'
+            }
+          ]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: {
+            legend: {
+              position: 'top',
+              labels: {
+                color: document.documentElement.classList.contains('dark') ? '#94a3b8' : '#475569',
+                font: {
+                  family: 'Plus Jakarta Sans',
+                  weight: '600'
+                }
+              }
+            }
+          },
+          scales: {
+            y: {
+              type: 'linear',
+              display: true,
+              position: 'left',
+              grid: {
+                color: 'rgba(156, 163, 175, 0.1)'
+              },
+              ticks: {
+                color: '#94a3b8'
+              },
+              title: {
+                display: true,
+                text: 'Words Per Minute',
+                color: '#94a3b8'
+              }
+            },
+            y1: {
+              type: 'linear',
+              display: true,
+              position: 'right',
+              grid: {
+                drawOnChartArea: false
+              },
+              ticks: {
+                color: '#10b981'
+              },
+              title: {
+                display: true,
+                text: 'Accuracy %',
+                color: '#10b981'
+              },
+              min: 0,
+              max: 100
+            },
+            x: {
+              grid: {
+                color: 'rgba(156, 163, 175, 0.1)'
+              },
+              ticks: {
+                color: '#94a3b8'
+              }
+            }
+          }
+        }
+      });
+    }
+
+    /* ==========================================
+       LOCALSTORAGE HISTORY MANAGER
+       ========================================== */
+    function saveToHistory(wpm, accuracy) {
+      const historyKey = 'swifttype_local_history';
+      let currentHistory = JSON.parse(localStorage.getItem(historyKey)) || [];
+
+      let modeText = '';
+      if (currentMode === 'time') modeText = `Time (${timeLimit}s)`;
+      else if (currentMode === 'words') modeText = `Words (${wordLimit})`;
+      else if (currentMode === 'quotes') modeText = `Quotes (${quoteLength})`;
+      else if (currentMode === 'code') modeText = `Code (${codeLanguage})`;
+
+      const newRun = {
+        mode: modeText,
+        wpm: wpm,
+        accuracy: accuracy,
+        totalKeys: typedCharsCount,
+        date: new Date().toLocaleDateString(undefined, { month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' })
+      };
+
+      currentHistory.unshift(newRun);
+      localStorage.setItem(historyKey, JSON.stringify(currentHistory));
+      
+      if (currentHistory.length > 10) {
+        currentHistory.pop();
+      }
+
+      renderHistory();
+      checkHighScore(wpm);
+    }
+
+    function renderHistory() {
+      const historyKey = 'swifttype_local_history';
+      const currentHistory = JSON.parse(localStorage.getItem(historyKey)) || [];
+      const rowsContainer = document.getElementById('history-rows');
+      const noHistoryEl = document.getElementById('no-history');
+
+      rowsContainer.innerHTML = '';
+
+      if (currentHistory.length === 0) {
+        noHistoryEl.classList.remove('hidden');
+        return;
+      }
+
+      noHistoryEl.classList.add('hidden');
+
+      currentHistory.forEach(run => {
+        const row = document.createElement('tr');
+        row.className = "hover:bg-slate-50 dark:hover:bg-slate-800/20 transition-all";
+        row.innerHTML = `
+          <td class="py-3 font-semibold text-slate-700 dark:text-slate-300">${run.mode}</td>
+          <td class="py-3 font-mono text-indigo-500 font-bold">${run.wpm} WPM</td>
+          <td class="py-3 font-mono text-emerald-500 font-bold">${run.accuracy}%</td>
+          <td class="py-3 font-mono text-slate-500">${run.totalKeys} keys</td>
+          <td class="py-3 text-xs text-slate-400">${run.date}</td>
+        `;
+        rowsContainer.appendChild(row);
+      });
+    }
+
+    function checkHighScore(wpm) {
+      const historyKey = 'swifttype_local_history';
+      const currentHistory = JSON.parse(localStorage.getItem(historyKey)) || [];
+      const highWPMBadge = document.getElementById('res-wpm-comp');
+      
+      if (currentHistory.length <= 1) {
+        highWPMBadge.classList.add('hidden');
+        return;
+      }
+
+      const previousRuns = currentHistory.slice(1);
+      const isMax = previousRuns.every(run => wpm >= run.wpm);
+
+      if (isMax) {
+        highWPMBadge.classList.remove('hidden');
+      } else {
+        highWPMBadge.classList.add('hidden');
+      }
+    }
+
+    function clearHistory() {
+      localStorage.removeItem('swifttype_local_history');
+      renderHistory();
+    }
+
+    function copyTestReport() {
+      const wpm = document.getElementById('res-wpm').textContent;
+      const acc = document.getElementById('res-accuracy').textContent;
+      const textSummary = `?? SwiftType Typing Practice Complete!\n?? Speed: ${wpm} WPM\n?? Accuracy: ${acc}\nPractice layout and speed at SwiftType!`;
+      
+      const textarea = document.createElement('textarea');
+      textarea.value = textSummary;
+      document.body.appendChild(textarea);
+      textarea.select();
+      document.execCommand('copy');
+      document.body.removeChild(textarea);
+
+      const copyBtnTxt = document.getElementById('share-report-btn-txt');
+      copyBtnTxt.textContent = "Copied to Clipboard!";
+      setTimeout(() => {
+        copyBtnTxt.textContent = "Copy Report Summary";
+      }, 2000);
+    }
+
+    /* ==========================================
+       STARTUP AND RUNNERS
+       ========================================== */
+    window.onload = function() {
+      setTheme('slate');
+      resetTest();
+      setupTypingEngine();
+      handleFocusAlerts();
+      renderHistory();
+    };
+  </script>
+</body>
+</html>
